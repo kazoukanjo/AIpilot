@@ -49,6 +49,48 @@ export class BrowserEngine {
     return statePath;
   }
 
+  async fillCredentials(username, password) {
+    if (!this.page) throw new Error('Chưa kết nối website. Hãy chạy lệnh: connect <URL>');
+
+    const userSelectors = [
+      'input[type="email"]',
+      'input[name*="user" i]',
+      'input[name*="email" i]',
+      'input[name*="login" i]',
+      'input[id*="user" i]',
+      'input[id*="email" i]',
+      'input[type="text"]'
+    ];
+    const passSelectors = ['input[type="password"]'];
+
+    let userFilled = false;
+    let passFilled = false;
+
+    if (username) {
+      for (const sel of userSelectors) {
+        const el = this.page.locator(sel).first();
+        if (await el.isVisible().catch(() => false)) {
+          await el.fill(username);
+          userFilled = true;
+          break;
+        }
+      }
+    }
+
+    if (password) {
+      for (const sel of passSelectors) {
+        const el = this.page.locator(sel).first();
+        if (await el.isVisible().catch(() => false)) {
+          await el.fill(password);
+          passFilled = true;
+          break;
+        }
+      }
+    }
+
+    return { userFilled, passFilled };
+  }
+
   async analyzePage() {
     if (!this.page) throw new Error('Chưa kết nối website. Hãy chạy lệnh: connect <URL>');
 
