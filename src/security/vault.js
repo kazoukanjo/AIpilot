@@ -61,9 +61,14 @@ export class SecurityVault {
     return JSON.parse(decrypted);
   }
 
-  addAccount(name, websiteUrl, username, note = '') {
+  addAccount(name, websiteUrl, username, password = '', note = '') {
     const sessionName = name.toLowerCase().replace(/[^a-z0-9_-]/g, '_');
-    const encryptedPayload = this.encrypt({ username, note, updatedAt: new Date().toISOString() });
+    const encryptedPayload = this.encrypt({
+      username,
+      password,
+      note,
+      updatedAt: new Date().toISOString()
+    });
     this.db.prepare(
       'INSERT INTO accounts (name, website_url, encrypted_payload, session_name) VALUES (?, ?, ?, ?)'
     ).run(name, websiteUrl, encryptedPayload, sessionName);
