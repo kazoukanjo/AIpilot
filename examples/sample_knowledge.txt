@@ -1,0 +1,4 @@
+Kiến thức nền tảng về Mạng máy tính và Bảo mật:
+1. HTTPS (Hypertext Transfer Protocol Secure) là phiên bản bảo mật của HTTP sử dụng TLS/SSL để mã hóa dữ liệu truyền giữa trình duyệt và máy chủ.
+2. Binary Search (Tìm kiếm nhị phân) hoạt động trên mảng đã sắp xếp, chia đôi không gian tìm kiếm ở mỗi bước nên có độ phức tạp thời gian O(log n).
+3. AES-256-GCM cung cấp cả tính bảo mật (encryption) và tính toàn vẹn dữ liệu (authentication tag).

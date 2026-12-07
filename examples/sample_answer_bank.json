@@ -1,0 +1,17 @@
+[
+  {
+    "question": "Giao thức nào dùng để truyền tải trang web bảo mật?",
+    "answer": "HTTPS",
+    "keywords": "network, security, web"
+  },
+  {
+    "question": "Độ phức tạp thời gian trung bình của thuật toán tìm kiếm nhị phân (Binary Search) là bao nhiêu?",
+    "answer": "O(log n)",
+    "keywords": "algorithm, complexity"
+  },
+  {
+    "question": "Thuật toán mã hóa đối xứng chuẩn hiện nay dùng trong Security Vault là gì?",
+    "answer": "AES-256-GCM",
+    "keywords": "cryptography, security"
+  }
+]
