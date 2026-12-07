@@ -149,12 +149,30 @@ export class TerminalUI {
             list.forEach((a, i) => console.log(theme.primary(`[${i + 1}] ${a.name} (${a.website_url}) -> session: ${a.session_name}`)));
           } else if (sub === 'add') {
             if (!this.vault.isUnlocked()) return theme.logWarning('Hãy mở khóa Vault trước: accounts unlock');
-            const name = await this.ask('Tên tài khoản (vd: Student Email): ');
+            const name = await this.ask('Tên tài khoản (vd: LMS): ');
             const url = await this.ask('URL website: ');
             const username = await this.ask('Email/Username: ');
+            const password = await this.ask('Mật khẩu (để trống nếu chỉ dùng phiên): ');
             const note = await this.ask('Ghi chú (không bắt buộc): ');
-            this.vault.addAccount(name.trim(), url.trim(), username.trim(), note.trim());
+            this.vault.addAccount(name.trim(), url.trim(), username.trim(), password, note.trim());
             theme.logSuccess(`Đã lưu tài khoản "${name}" (mã hóa AES-256-GCM).`);
+          } else if (sub === 'use') {
+            if (!this.vault.isUnlocked()) return theme.logWarning('Hãy mở khóa Vault trước: accounts unlock');
+            const name = args.slice(1).join(' ');
+            if (!name) return theme.logError('Cú pháp: accounts use <tên_tài_khoản>');
+            const acc = this.vault.getAccountByName(name);
+            if (!acc) return theme.logError(`Không tìm thấy tài khoản "${name}".`);
+
+            if (!this.browserEngine.page) {
+              const spinner = ora(`Đang mở ${acc.website_url}...`).start();
+              await this.browserEngine.connect(acc.website_url, acc.session_name);
+              spinner.stop();
+              theme.logSuccess(`Đã truy cập website thành công (${this.browserEngine.currentUrl})`);
+            }
+
+            const res = await this.browserEngine.fillCredentials(acc.details.username, acc.details.password);
+            theme.logSuccess(`Tự điền hoàn tất (Username: ${res.userFilled ? 'OK' : 'Không thấy ô'}, Password: ${res.passFilled ? 'OK' : 'Không thấy ô'}).`);
+            theme.logWarning('Vui lòng tự kiểm tra CAPTCHA/MFA và nhấn nút Đăng nhập trên trình duyệt.');
           } else if (sub === 'delete') {
             const name = args.slice(1).join(' ');
             if (!name) return theme.logError('Cú pháp: accounts delete <tên_tài_khoản>');
