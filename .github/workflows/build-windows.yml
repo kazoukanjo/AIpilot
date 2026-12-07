@@ -49,3 +49,4 @@ jobs:
         with:
           name: AutoPilotAI-Windows-Portable
           path: dist/
+          include-hidden-files: true
