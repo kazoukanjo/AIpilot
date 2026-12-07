@@ -1,0 +1,51 @@
+name: Build AutoPilot AI (Windows Portable)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies and bundled Chromium
+        shell: pwsh
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: '0'
+        run: |
+          npm install
+          npx playwright install chromium
+
+      - name: Package Portable Windows App
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/runtime | Out-Null
+          Copy-Item (Get-Command node).Source dist/runtime/node.exe
+          Copy-Item -Recurse src, examples, node_modules dist/
+          Copy-Item package.json, .env.example, README.md dist/
+
+          @'
+          @echo off
+          chcp 65001 >nul
+          cd /d "%~dp0"
+          set PLAYWRIGHT_BROWSERS_PATH=0
+          if not exist ".env" copy ".env.example" ".env" >nul
+          runtime\node.exe src\index.js
+          pause
+          '@ | Set-Content -Path dist/Start-AutoPilot.bat -Encoding Ascii
+
+      - name: Upload Windows Portable Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoPilotAI-Windows-Portable
+          path: dist/
